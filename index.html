@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>A Moving Question (Cute Edition with Music)</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            position: relative;
+            padding-top: 50px;
+            min-height: 98vh;
+            overflow: hidden;
+            background: #ffe6f2;
+        }
+
+        h1 {
+            margin-bottom: 40px;
+            color: #ff4da6;
+            text-shadow: 0 0 10px #ff99cc;
+        }
+
+        .heart {
+            position: fixed;
+            color: #ff66b3;
+            font-size: 25px;
+            animation: floatUp 3s linear infinite;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-150px) scale(1.5); opacity: 0; }
+        }
+
+        .elusive-button {
+            position: absolute;
+            padding: 15px 30px;
+            font-size: 20px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.6);
+        }
+
+        #no-button {
+            background-color: #ff4d4d;
+            color: white;
+            left: 55%;
+            box-shadow: 0 0 15px #ff4d4d;
+        }
+
+        #yes-button {
+            background-color: #4CAF50;
+            color: white;
+            left: 45%;
+            box-shadow: 0 0 15px #4CAF50;
+        }
+
+        #answer {
+            margin-top: 20px;
+            font-size: 26px;
+            color: #ff1493;
+            font-weight: bold;
+            display: none;
+            text-shadow: 0 0 12px #ff66cc;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Do you love me? 💖</h1>
+
+    <button id="yes-button" class="elusive-button" onclick="showAnswer('Yes')">Yes 💚</button>
+
+    <button 
+        id="no-button" 
+        class="elusive-button" 
+        onmouseover="moveNoButton()" 
+        ontouchstart="moveNoButton()"
+    >
+        No 💔
+    </button>
+
+    <div id="answer"></div>
+
+    <!-- Background Music -->
+    <audio id="bg-music" loop>
+        <source src="fuck.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        const bgMusic = document.getElementById('bg-music');
+
+        // Try to autoplay
+        window.addEventListener('load', () => {
+            bgMusic.volume = 0.5;
+            const playPromise = bgMusic.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {
+                    // On mobile, play on first interaction
+                    const startMusic = () => {
+                        bgMusic.play();
+                        window.removeEventListener('click', startMusic);
+                        window.removeEventListener('touchstart', startMusic);
+                    };
+                    window.addEventListener('click', startMusic);
+                    window.addEventListener('touchstart', startMusic);
+                });
+            }
+        });
+
+        function moveNoButton() {
+            const button = document.getElementById('no-button');
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const bw = button.offsetWidth;
+            const bh = button.offsetHeight;
+            const pad = 10;
+
+            const newX = Math.random() * (vw - bw - 2 * pad) + pad;
+            const newY = Math.random() * (vh * 0.8 - bh - 2 * pad) + pad;
+
+            button.style.left = newX + 'px';
+            button.style.top = newY + 'px';
+        }
+
+        function spawnHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '💖';
+            heart.style.left = Math.random() * window.innerWidth + 'px';
+            heart.style.top = (window.innerHeight - 20) + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 3000); // faster removal
+        }
+        setInterval(spawnHeart, 300); // faster spawn
+
+        function showAnswer(response) {
+            const ans = document.getElementById('answer');
+            const noBtn = document.getElementById('no-button');
+            const yesBtn = document.getElementById('yes-button');
+
+            if (response === 'Yes') {
+                ans.innerHTML = '🎉💖 I love you too! 💖🎉';
+            }
+
+            ans.style.display = 'block';
+            noBtn.style.display = 'none';
+            yesBtn.style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
